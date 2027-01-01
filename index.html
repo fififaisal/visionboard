@@ -111,7 +111,7 @@ const ico=c=>({financial:'💰',personal:'🌱',career:'💼',health:'💪',educ
 const locs=S=>{const m={};S.blocks.filter(b=>/^IT/i.test(b.title)).forEach(b=>b.rows.forEach(it=>{const x=parts(b,it);if(x.map&&/^https?:/.test(x.map.u))m[x.map.u]=x.map.label}));return Object.entries(m)};
 const hue=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 
-function toast(m,ok=1){const e=document.createElement('div');e.className=ok?'ok':'no';e.textContent=m;$('#toast').append(e);setTimeout(()=>e.remove(),2800)}
+function toast(m,ok=1){const e=document.createElement('div');e.className=ok?'ok':'no';e.textContent=m;$('#toast').append(e);setTimeout(()=>e.remove(),Math.max(2800,m.length*75))}
 async function api(a,p={}){
  if(/googleusercontent\.com/.test(API))throw new Error('Alamat di index.html adalah alamat pengalihan (googleusercontent.com), bukan URL /exec. Salin ulang dari Deploy > Kelola deployment > URL aplikasi web.');
  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API))throw new Error('URL web app di index.html belum benar. Harus diawali https://script.google.com/ dan berakhiran /exec.');
@@ -310,7 +310,7 @@ async function mk(){
  const title=$('#nt').value.trim(),date=$('#nd').value,duration=$('#nu').value.trim();
  if(!title||!date)return toast('Judul dan tanggal wajib diisi',0);
  const b=$('#sv');b.disabled=true;b.textContent='Membuat tab...';
- try{const r=await api('newTrip',{title,date,duration});toast('Trip dibuat');closeSheet();await load();open1(r.name)}
+ try{const r=await api('newTrip',{title,date,duration});toast(r.warn?'Trip dibuat. '+r.warn:'Trip dibuat');closeSheet();await load();open1(r.name)}
  catch(e){toast('Gagal: '+e.message,0);b.disabled=false;b.textContent='Buat trip'}
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
